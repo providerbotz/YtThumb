@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Thumbnail Downloader | Free Thumbnail Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #ff0000;
+            --primary-dark: #cc0000;
+            --dark-bg: #0f0f0f;
+            --dark-card: #1a1a1a;
+            --dark-border: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --accent: #3ea6ff;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--dark-card);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 1px solid var(--dark-border);
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #0f0f0f 0%, #2a2a2a 100%);
+            padding: 30px;
+            text-align: center;
+            border-bottom: 1px solid var(--dark-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2.8rem;
+            color: var(--primary);
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.3));
+        }
+
+        .logo-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Navigation Menu */
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--dark-border);
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            display: flex;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .input-group:focus-within {
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 16px 20px;
+            border: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .input-group input::placeholder {
+            color: #666;
+        }
+
+        .input-group button {
+            padding: 0 30px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group button:hover {
+            background: var(--primary-dark);
+        }
+
+        .input-group button:disabled {
+            background: #444;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            display: none;
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .thumbnail-container {
+            margin-top: 30px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .thumbnails {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .thumbnail-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid var(--dark-border);
+        }
+
+        .thumbnail-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary);
+        }
+
+        .thumbnail-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+            background: #222;
+        }
+
+        .thumbnail-info {
+            padding: 15px;
+        }
+
+        .thumbnail-quality {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .thumbnail-resolution {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .download-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .instructions {
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--dark-border);
+        }
+
+        .instructions h3 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .instructions h3 i {
+            color: var(--accent);
+        }
+
+        .instructions ol {
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+        }
+
+        .instructions li strong {
+            color: var(--text-primary);
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            padding: 20px;
+            border-top: 1px solid var(--dark-border);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            font-size: 0.9rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* About, Privacy, Developer Sections */
+        .info-section {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--dark-border);
+            margin-bottom: 25px;
+        }
+
+        .info-section h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section p {
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .info-section ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .developer-profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .developer-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .developer-info h3 {
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .developer-info p {
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 12px;
+            }
+            
+            .header {
+                padding: 25px 20px;
+            }
+            
+            .logo-text {
+                font-size: 2rem;
+            }
+            
+            .content-section {
+                padding: 20px;
+            }
+            
+            .nav-container {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-menu {
+                width: 100%;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .input-group input {
+                border-radius: 12px 12px 0 0;
+            }
+            
+            .input-group button {
+                border-radius: 0 0 12px 12px;
+                padding: 16px;
+                justify-content: center;
+            }
+            
+            .thumbnails {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .developer-profile {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-menu {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-container {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fab fa-youtube logo-icon"></i>
+                <div class="logo-text">Thumbnail Downloader</div>
+            </div>
+            <p class="tagline">Download high-quality thumbnails from any YouTube video instantly</p>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <div class="nav-container">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#home" class="nav-link active" data-section="home">
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#about" class="nav-link" data-section="about">
+                        <i class="fas fa-info-circle"></i> About
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#privacy" class="nav-link" data-section="privacy">
+                        <i class="fas fa-shield-alt"></i> Privacy Policy
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#developer" class="nav-link" data-section="developer">
+                        <i class="fas fa-code"></i> Developer
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Home Section -->
+        <div id="home" class="content-section active">
+            <div class="input-section">
+                <label class="input-label">YouTube Video URL</label>
+                <div class="input-group">
+                    <input type="text" id="videoUrl" placeholder="Paste YouTube video URL here...">
+                    <button id="getThumbnails">
+                        <i class="fas fa-download"></i> Get Thumbnails
+                    </button>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Extracting thumbnails from YouTube...</p>
+            </div>
+            
+            <div class="error" id="error">
+                <p><i class="fas fa-exclamation-triangle"></i> <span id="errorMessage">Invalid YouTube URL. Please check and try again.</span></p>
+            </div>
+            
+            <div class="thumbnail-container" id="thumbnailContainer">
+                <h2 class="section-title"><i class="fas fa-images"></i> Available Thumbnails</h2>
+                <div class="thumbnails" id="thumbnails">
+                    <!-- Thumbnails will be inserted here by JavaScript -->
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalThumbnails">0</div>
+                        <div class="stat-label">Thumbnails</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="maxResolution">0×0</div>
+                        <div class="stat-label">Max Resolution</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="downloadCount">0</div>
+                        <div class="stat-label">Downloads</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> How to use this downloader</h3>
+                <ol>
+                    <li><strong>Copy</strong> the URL of the YouTube video you want thumbnails from</li>
+                    <li><strong>Paste</strong> the URL in the input field above</li>
+                    <li><strong>Click</strong> "Get Thumbnails" to extract all available thumbnails</li>
+                    <li><strong>Download</strong> any thumbnail by clicking the download button</li>
+                </ol>
+            </div>
+        </div>
+        
+        <!-- About Section -->
+        <div id="about" class="content-section">
+            <div class="info-section">
+                <h2><i class="fas fa-info-circle"></i> About This App</h2>
+                <p>YouTube Thumbnail Downloader is a powerful web application that allows you to extract and download high-quality thumbnails from any YouTube video quickly and easily.</p>
+                
+                <h3>Features:</h3>
+                <ul>
+                    <li>Extract thumbnails in multiple resolutions</li>
+                    <li>Fast and easy to use</li>
+                    <li>No registration required</li>
+                    <li>Completely free to use</li>
+                    <li>Works on all devices</li>
+                    <li>Dark mode interface for comfortable viewing</li>
+                </ul>
+                
+                <h3>How It Works:</h3>
+                <p>Our application uses YouTube's thumbnail serving system to provide you with all available thumbnail sizes for any video. Simply paste the YouTube URL, and we'll extract the thumbnails for you to download.</p>
+                
+                <p>This tool is perfect for content creators, marketers, researchers, and anyone who needs high-quality YouTube thumbnails for their projects.</p>
+            </div>
+        </div>
+        
+        <!-- Privacy Policy Section -->
+        <div id="privacy" class="content-section">
+            <div class="info-section">
+                <h2><i class="fas fa-shield-alt"></i> Privacy Policy</h2>
+                <p>Your privacy is important to us. This Privacy Policy explains how we handle your information when you use our YouTube Thumbnail Downloader.</p>
+                
+                <h3>Information We Collect</h3>
+                <p>We do not collect, store, or share any personal information. The YouTube URLs you paste are processed directly in your browser and are not sent to our servers.</p>
+                
+                <h3>How We Use Information</h3>
+                <p>Since we don't collect any personal data, there is no information to use or share. All processing happens locally in your web browser.</p>
+                
+                <h3>Third-Party Services</h3>
+                <p>Our application interacts with YouTube's servers to retrieve thumbnails, but we don't control how YouTube handles these requests. Please refer to YouTube's Privacy Policy for information about their data practices.</p>
+                
+                <h3>Cookies</h3>
+                <p>We do not use cookies or any other tracking technologies.</p>
+                
+                <h3>Changes to This Policy</h3>
+                <p>We may update this Privacy Policy from time to time. Any changes will be posted on this page.</p>
+                
+                <p>If you have any questions about this Privacy Policy, please contact us through the Developer section.</p>
+            </div>
+        </div>
+        
+        <!-- Developer Section -->
+        <div id="developer" class="content-section">
+            <div class="info-section">
+                <h2><i class="fas fa-code"></i> About the Developer</h2>
+                <p>This application was powred by PROVIDERBOTZ, a passionate producer focused on creating useful web tools and applications.</p>
+                
+                <div class="developer-profile">
+                    <div class="developer-avatar">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <div class="developer-info">
+                        <h3>PROVIDERBOTZ</></h3>
+                        <p>Full Stack Developer & Content Creator</p>
+                        <p>Specializing in web development, UI/UX design, and creating tools that make digital life easier.</p>
+                        
+                        <div class="social-links">
+    
+    <a href="https://youtube.com/@ProviderBotz" class="social-link" target="_blank">
+        <i class="fab fa-youtube"></i>
+    </a>
+
+    <a href="https://github.com/ProviderBotz" class="social-link" target="_blank">
+        <i class="fab fa-github"></i>
+    </a>
+
+    <a href="https://t.me/ProviderBotz" class="social-link" target="_blank">
+        <i class="fab fa-telegram"></i>
+    </a>
+
+</div>
+                
+                <h3>Other Projects</h3>
+                <p>PROVIDERBOTZ has developed several other useful web tools and applications. Check back often for new releases and updates to existing tools.</p>
+                
+                <h3>Contact</h3>
+                <p>For feature requests, bug reports, or collaboration opportunities, please use the social links above to get in touch.</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+    <p>&copy; 2026 YouTube Thumbnail Downloader | Developed by 
+        <a href="https://t.me/ProviderBotz" target="_blank">PROVIDERBOTZ</a>
+    </p>
+    </div>
+
+    <script>
+        // Initialize download counter
+        let downloadCount = 0;
+        
+        // Navigation functionality
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links and sections
+                document.querySelectorAll('.nav-link').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Add active class to clicked link and corresponding section
+                this.classList.add('active');
+                const sectionId = this.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+        
+        // Thumbnail downloader functionality
+        document.getElementById('getThumbnails').addEventListener('click', function() {
+            const videoUrl = document.getElementById('videoUrl').value.trim();
+            const errorDiv = document.getElementById('error');
+            const loadingDiv = document.getElementById('loading');
+            const thumbnailContainer = document.getElementById('thumbnailContainer');
+            
+            // Reset UI
+            errorDiv.style.display = 'none';
+            thumbnailContainer.style.display = 'none';
+            
+            // Validate URL
+            if (!isValidYouTubeUrl(videoUrl)) {
+                showError('Please enter a valid YouTube URL');
+                return;
+            }
+            
+            // Show loading
+            loadingDiv.style.display = 'block';
+            
+            // Simulate API call with timeout
+            setTimeout(function() {
+                loadingDiv.style.display = 'none';
+                
+                // Extract video ID
+                const videoId = extractVideoId(videoUrl);
+                
+                if (!videoId) {
+                    showError('Could not extract video ID from the URL');
+                    return;
+                }
+                
+                // Generate thumbnail URLs
+                const thumbnails = generateThumbnailUrls(videoId);
+                
+                // Display thumbnails
+                displayThumbnails(thumbnails);
+                thumbnailContainer.style.display = 'block';
+                
+                // Update stats
+                updateStats(thumbnails);
+                
+                // Scroll to thumbnails
+                thumbnailContainer.scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        });
+        
+        function isValidYouTubeUrl(url) {
+            const pattern = /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.?be)\/.+$/;
+            return pattern.test(url);
+        }
+        
+        function extractVideoId(url) {
+            const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[7].length === 11) ? match[7] : null;
+        }
+        
+        function generateThumbnailUrls(videoId) {
+            return [
+                {
+                    quality: 'Maximum Resolution',
+                    resolution: '1280x720',
+                    url: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
+                },
+                {
+                    quality: 'High Quality',
+                    resolution: '480x360',
+                    url: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+                },
+                {
+                    quality: 'Medium Quality',
+                    resolution: '320x180',
+                    url: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
+                },
+                {
+                    quality: 'Standard Quality',
+                    resolution: '640x480',
+                    url: `https://img.youtube.com/vi/${videoId}/sddefault.jpg`
+                },
+                {
+                    quality: 'Default',
+                    resolution: '120x90',
+                    url: `https://img.youtube.com/vi/${videoId}/default.jpg`
+                }
+            ];
+        }
+        
+        function displayThumbnails(thumbnails) {
+            const thumbnailsContainer = document.getElementById('thumbnails');
+            thumbnailsContainer.innerHTML = '';
+            
+            thumbnails.forEach(thumbnail => {
+                const thumbnailElement = document.createElement('div');
+                thumbnailElement.className = 'thumbnail-card';
+                
+                thumbnailElement.innerHTML = `
+                    <img src="${thumbnail.url}" alt="YouTube Thumbnail" class="thumbnail-img" onerror="this.src='data:image/svg+xml;charset=UTF-8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22250%22 height=%22140%22 viewBox=%220 0 250 140%22><rect fill=%22%23333%22 width=%22250%22 height=%22140%22/><text fill=%22%23fff%22 font-family=%22Arial%22 font-size=%2216%22 x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22>Thumbnail Not Available</text></svg>'">
+                    <div class="thumbnail-info">
+                        <div class="thumbnail-quality">${thumbnail.quality}</div>
+                        <div class="thumbnail-resolution">${thumbnail.resolution}</div>
+                        <a href="${thumbnail.url}" download="youtube-thumbnail-${thumbnail.quality.replace(' ', '-').toLowerCase()}.jpg" class="download-btn" onclick="trackDownload()">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                    </div>
+                `;
+                
+                thumbnailsContainer.appendChild(thumbnailElement);
+            });
+        }
+        
+        function updateStats(thumbnails) {
+            document.getElementById('totalThumbnails').textContent = thumbnails.length;
+            
+            // Find max resolution
+            let maxRes = '0×0';
+            thumbnails.forEach(thumb => {
+                const res = thumb.resolution.split('x');
+                const currentMax = maxRes.split('x');
+                if (parseInt(res[0]) > parseInt(currentMax[0])) {
+                    maxRes = thumb.resolution;
+                }
+            });
+            document.getElementById('maxResolution').textContent = maxRes;
+            
+            // Update download count
+            document.getElementById('downloadCount').textContent = downloadCount;
+        }
+        
+        function trackDownload() {
+            downloadCount++;
+            document.getElementById('downloadCount').textContent = downloadCount;
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            errorMessage.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            // Scroll to error message
+            errorDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Auto-focus on input field when page loads
+        window.addEventListener('load', function() {
+            document.getElementById('videoUrl').focus();
+        });
+    </script>
+</body>
+  </html>
